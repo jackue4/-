@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>房租单</title>
+  <style>
+    :root {
+      --bg: #f5f6f8;
+      --paper: #ffffff;
+      --ink: #1f2937;
+      --line: #1f2937;
+      --muted: #6b7280;
+      --accent: #b91c1c;
+      --ok: #166534;
+      --warn: #b45309;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
+    }
+
+    .page {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+
+    .receipt {
+      background: var(--paper);
+      border: 2px solid var(--line);
+      padding: 18px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    .receipt-header {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: end;
+      border-bottom: 2px solid var(--line);
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 36px;
+      font-weight: 700;
+      letter-spacing: 12px;
+      margin: 0;
+    }
+
+    .serial {
+      font-size: 22px;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 2px;
+      white-space: nowrap;
+    }
+
+    .meta-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .field {
+      border: 1px solid var(--line);
+      padding: 10px;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      align-items: center;
+      min-height: 52px;
+    }
+
+    .field label {
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="number"] {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid #c7c9cf;
+      font-size: 16px;
+      padding: 6px 2px;
+      background: transparent;
+      outline: none;
+    }
+
+    .cost-grid {
+      border: 1px solid var(--line);
+      margin-top: 8px;
+    }
+
+    .cost-row {
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      border-top: 1px solid var(--line);
+      min-height: 52px;
+      align-items: center;
+    }
+
+    .cost-row:first-child {
+      border-top: 0;
+    }
+
+    .cost-row .left {
+      border-right: 1px solid var(--line);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+      font-weight: 600;
+    }
+
+    .cost-row .right {
+      padding: 0 12px;
+    }
+
+    .total-wrap {
+      margin-top: 12px;
+      border: 1px solid var(--line);
+      display: grid;
+      grid-template-columns: 180px 1fr;
+      min-height: 58px;
+    }
+
+    .total-wrap .left {
+      border-right: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+    }
+
+    .total-wrap .right {
+      display: grid;
+      grid-template-columns: 120px 1fr;
+      align-items: center;
+      padding: 0 12px;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .total-wrap .right small {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      border: 1px solid var(--line);
+      background: #fff;
+      padding: 8px 14px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+
+    button.primary {
+      background: #111827;
+      color: #fff;
+    }
+
+    button.danger {
+      border-color: #7f1d1d;
+      color: #7f1d1d;
+    }
+
+    .hint {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .msg {
+      margin-top: 8px;
+      min-height: 20px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .msg.ok {
+      color: var(--ok);
+    }
+
+    .msg.warn {
+      color: var(--warn);
+    }
+
+    .history {
+      background: var(--paper);
+      border: 1px solid #d1d5db;
+      padding: 16px;
+    }
+
+    .history h2 {
+      margin: 0 0 10px;
+      font-size: 20px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    th, td {
+      border: 1px solid #d1d5db;
+      padding: 8px;
+      text-align: center;
+    }
+
+    th {
+      background: #f9fafb;
+      font-weight: 700;
+    }
+
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 14px 6px;
+      border: 1px dashed #d1d5db;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 760px) {
+      body {
+        padding: 10px;
+      }
+
+      .receipt-header {
+        grid-template-columns: 1fr;
+        gap: 6px;
+      }
+
+      .title {
+        letter-spacing: 6px;
+        font-size: 28px;
+      }
+
+      .meta-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+
+      .page {
+        max-width: 100%;
+      }
+
+      .history,
+      .actions,
+      .hint,
+      .msg {
+        display: none;
+      }
+
+      .receipt {
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section class="receipt" aria-label="房租单">
+      <div class="receipt-header">
+        <h1 class="title">收 据</h1>
+        <div class="serial">NO <span id="receiptNo">-</span></div>
+      </div>
+
+      <form id="receiptForm">
+        <div class="meta-row">
+          <div class="field">
+            <label for="rentDate">日期</label>
+            <input id="rentDate" name="rentDate" type="date" required>
+          </div>
+          <div class="field">
+            <label for="roomNo">房间号</label>
+            <input id="roomNo" name="roomNo" type="text" placeholder="例如：402" maxlength="20" required>
+          </div>
+        </div>
+
+        <div class="cost-grid">
+          <div class="cost-row">
+            <div class="left">基础房租</div>
+            <div class="right">
+              <input id="baseRent" name="baseRent" type="number" min="0" step="0.01" value="0">
+            </div>
+          </div>
+          <div class="cost-row">
+            <div class="left">水费</div>
+            <div class="right">
+              <input id="waterFee" name="waterFee" type="number" min="0" step="0.01" value="0">
+            </div>
+          </div>
+          <div class="cost-row">
+            <div class="left">电费</div>
+            <div class="right">
+              <input id="electricFee" name="electricFee" type="number" min="0" step="0.01" value="0">
+            </div>
+          </div>
+        </div>
+
+        <div class="total-wrap">
+          <div class="left">合计金额</div>
+          <div class="right">
+            <small>人民币</small>
+            <span id="totalFee">0.00 元</span>
+          </div>
+        </div>
+
+        <div class="actions">
+          <button class="primary" type="submit">保存本条记录</button>
+          <button type="button" id="resetBtn">重置表单</button>
+          <button type="button" id="printBtn">打印当前房租单</button>
+        </div>
+        <div class="hint">总费用计算公式：基础房租 + 水费 + 电费</div>
+        <div class="msg" id="message"></div>
+      </form>
+    </section>
+
+    <section class="history">
+      <h2>历史房租记录（本地保存）</h2>
+      <div class="actions" style="margin-top: 0;">
+        <button class="danger" id="clearAllBtn" type="button">清空全部记录</button>
+      </div>
+      <div id="historyContainer"></div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = "rent_receipt_records_v1";
+      var form = document.getElementById("receiptForm");
+      var rentDateInput = document.getElementById("rentDate");
+      var roomNoInput = document.getElementById("roomNo");
+      var baseRentInput = document.getElementById("baseRent");
+      var waterFeeInput = document.getElementById("waterFee");
+      var electricFeeInput = document.getElementById("electricFee");
+      var totalFeeEl = document.getElementById("totalFee");
+      var receiptNoEl = document.getElementById("receiptNo");
+      var messageEl = document.getElementById("message");
+      var resetBtn = document.getElementById("resetBtn");
+      var clearAllBtn = document.getElementById("clearAllBtn");
+      var historyContainer = document.getElementById("historyContainer");
+      var printBtn = document.getElementById("printBtn");
+
+      function fmtMoney(value) {
+        return Number(value).toFixed(2);
+      }
+
+      function parseAmount(inputEl) {
+        var num = Number(inputEl.value);
+        if (!Number.isFinite(num) || num < 0) {
+          return 0;
+        }
+        return num;
+      }
+
+      function calculateTotal() {
+        var total = parseAmount(baseRentInput) + parseAmount(waterFeeInput) + parseAmount(electricFeeInput);
+        totalFeeEl.textContent = fmtMoney(total) + " 元";
+        return total;
+      }
+
+      function getRecords() {
+        var raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          return [];
+        }
+        try {
+          var parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveRecords(records) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      }
+
+      function setMessage(text, type) {
+        messageEl.textContent = text || "";
+        messageEl.className = "msg " + (type || "");
+      }
+
+      function newReceiptNo() {
+        var now = new Date();
+        var y = now.getFullYear().toString().slice(2);
+        var m = String(now.getMonth() + 1).padStart(2, "0");
+        var d = String(now.getDate()).padStart(2, "0");
+        var t = String(now.getHours()).padStart(2, "0") + String(now.getMinutes()).padStart(2, "0");
+        return y + m + d + "-" + t;
+      }
+
+      function fillDefaultDate() {
+        var now = new Date();
+        var month = String(now.getMonth() + 1).padStart(2, "0");
+        var day = String(now.getDate()).padStart(2, "0");
+        rentDateInput.value = now.getFullYear() + "-" + month + "-" + day;
+      }
+
+      function renderHistory() {
+        var records = getRecords();
+        if (!records.length) {
+          historyContainer.innerHTML = '<div class="empty">暂无记录</div>';
+          return;
+        }
+
+        var html = [];
+        html.push("<table>");
+        html.push("<thead><tr><th>日期</th><th>房间号</th><th>基础房租</th><th>水费</th><th>电费</th><th>总计</th><th>操作</th></tr></thead>");
+        html.push("<tbody>");
+
+        records.forEach(function (record, idx) {
+          html.push("<tr>");
+          html.push("<td>" + record.rentDate + "</td>");
+          html.push("<td>" + record.roomNo + "</td>");
+          html.push("<td>" + fmtMoney(record.baseRent) + "</td>");
+          html.push("<td>" + fmtMoney(record.waterFee) + "</td>");
+          html.push("<td>" + fmtMoney(record.electricFee) + "</td>");
+          html.push("<td>" + fmtMoney(record.totalFee) + "</td>");
+          html.push('<td><button type="button" data-action="delete" data-index="' + idx + '">删除</button></td>');
+          html.push("</tr>");
+        });
+
+        html.push("</tbody></table>");
+        historyContainer.innerHTML = html.join("");
+      }
+
+      function normalizeMoneyInput(el) {
+        var num = Number(el.value);
+        if (!Number.isFinite(num) || num < 0) {
+          el.value = "0";
+          return;
+        }
+        el.value = fmtMoney(num);
+      }
+
+      [baseRentInput, waterFeeInput, electricFeeInput].forEach(function (el) {
+        el.addEventListener("input", calculateTotal);
+        el.addEventListener("blur", function () {
+          normalizeMoneyInput(el);
+          calculateTotal();
+        });
+      });
+
+      form.addEventListener("submit", function (event) {
+        event.preventDefault();
+        setMessage("", "");
+
+        if (!rentDateInput.value) {
+          setMessage("请填写日期后再保存。", "warn");
+          return;
+        }
+
+        if (!roomNoInput.value.trim()) {
+          setMessage("请填写房间号后再保存。", "warn");
+          return;
+        }
+
+        var baseRent = parseAmount(baseRentInput);
+        var waterFee = parseAmount(waterFeeInput);
+        var electricFee = parseAmount(electricFeeInput);
+        var totalFee = calculateTotal();
+
+        var records = getRecords();
+        records.unshift({
+          receiptNo: receiptNoEl.textContent,
+          rentDate: rentDateInput.value,
+          roomNo: roomNoInput.value.trim(),
+          baseRent: Number(fmtMoney(baseRent)),
+          waterFee: Number(fmtMoney(waterFee)),
+          electricFee: Number(fmtMoney(electricFee)),
+          totalFee: Number(fmtMoney(totalFee)),
+          savedAt: new Date().toISOString()
+        });
+        saveRecords(records);
+        renderHistory();
+
+        setMessage("保存成功，记录已写入本地。", "ok");
+        receiptNoEl.textContent = newReceiptNo();
+      });
+
+      resetBtn.addEventListener("click", function () {
+        form.reset();
+        fillDefaultDate();
+        baseRentInput.value = "0";
+        waterFeeInput.value = "0";
+        electricFeeInput.value = "0";
+        calculateTotal();
+        setMessage("已重置表单。", "");
+      });
+
+      clearAllBtn.addEventListener("click", function () {
+        var yes = window.confirm("确定要清空全部历史记录吗？");
+        if (!yes) {
+          return;
+        }
+        saveRecords([]);
+        renderHistory();
+        setMessage("已清空全部记录。", "warn");
+      });
+
+      historyContainer.addEventListener("click", function (event) {
+        var target = event.target;
+        if (!(target instanceof HTMLElement)) {
+          return;
+        }
+        if (target.dataset.action !== "delete") {
+          return;
+        }
+        var index = Number(target.dataset.index);
+        var records = getRecords();
+        if (!Number.isInteger(index) || index < 0 || index >= records.length) {
+          return;
+        }
+        records.splice(index, 1);
+        saveRecords(records);
+        renderHistory();
+        setMessage("已删除一条记录。", "ok");
+      });
+
+      printBtn.addEventListener("click", function () {
+        window.print();
+      });
+
+      fillDefaultDate();
+      receiptNoEl.textContent = newReceiptNo();
+      calculateTotal();
+      renderHistory();
+    })();
+  </script>
+</body>
+</html>
