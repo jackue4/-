@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "MiniGame-AiCli": {
+      "type": "http",
+      "url": "http://192.168.34.110:8782/mcp?session_id=73924977109411"
+    }
+  }
+}
